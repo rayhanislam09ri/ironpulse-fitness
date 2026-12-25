@@ -152,3 +152,61 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("#classSearch")?.addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderClasses();});
   renderClasses();
 });
+
+document.addEventListener("DOMContentLoaded",()=>{
+  /* ---- Trainers ---- */
+  const tGrid=$("#trainersGrid");
+  if(tGrid){
+    const initials=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+    tGrid.innerHTML=IP.load("trainers").map(t=>`<article class="trainer-card reveal in">
+      <div class="avatar" aria-hidden="true">${IP.esc(initials(t.name))}</div>
+      <h3>${IP.esc(t.name)}</h3><p class="trainer-role">${IP.esc(t.role)}</p>
+      <p class="trainer-bio">${IP.esc(t.bio)}</p>
+      <div class="trainer-meta"><span><b>${IP.esc(t.exp)} yrs</b> experience</span><span><b>${IP.esc(t.rating)}★</b> rating</span></div>
+    </article>`).join("");
+  }
+  /* ---- BMI calculator ---- */
+  const bmiForm=$("#bmiForm");
+  bmiForm?.addEventListener("submit",e=>{
+    e.preventDefault();
+    const h=parseFloat($("#bmiHeight").value),w=parseFloat($("#bmiWeight").value);
+    const err=$("#bmiError"),res=$("#bmiResult");
+    const bad=(msg,el)=>{err.textContent=msg;err.hidden=false;res.hidden=true;el.classList.add("invalid");el.focus();};
+    $("#bmiHeight").classList.remove("invalid");$("#bmiWeight").classList.remove("invalid");
+    if(!h||h<100||h>230)return bad("Please enter a valid height between 100 and 230 cm.",$("#bmiHeight"));
+    if(!w||w<30||w>250)return bad("Please enter a valid weight between 30 and 250 kg.",$("#bmiWeight"));
+    err.hidden=true;
+    const bmi=w/Math.pow(h/100,2);
+    const cat=bmi<18.5?["Underweight","#5cc8ff","Time to build up — strength training plus a calorie-surplus meal plan works wonders. A coach can set your targets free at your trial."]:
+      bmi<25?["Healthy range","#3ddc84","Great base! Maintain it with a mix of strength and cardio, and chase performance goals like your first pull-up."]:
+      bmi<30?["Overweight","#ffb01a","A very fixable starting point. 3–4 sessions a week plus small food swaps usually moves this within 8–12 weeks."]:
+      ["Obese","#ff4d4d","Every strong member here started somewhere. Low-impact classes and coach guidance make the first step safe — book a free trial and talk to us."];
+    $("#bmiValue").innerHTML=`${bmi.toFixed(1)} <small>· ${cat[0]}</small>`;
+    $("#bmiValue").style.color=cat[1];
+    $("#bmiAdvice").textContent=cat[2];
+    res.hidden=false;
+    requestAnimationFrame(()=>{$("#bmiMarker").style.left=Math.min(Math.max((bmi-14)/24*100,2),98)+"%";});
+  });
+  /* ---- Member stories slider ---- */
+  const stories=[
+    {q:"I joined for one month to 'try'. That was two years and 14 kg ago. The coaches adjusted everything around my office hours — I never felt judged, only pushed.",n:"Rahim Uddin, 34",m:"Pro member · Lost 14 kg"},
+    {q:"The ladies-only strength hour changed everything for me. I deadlift my bodyweight now and my back pain is gone. Best money I spend every month.",n:"Farhana Islam, 29",m:"Elite member · Deadlift 70 kg"},
+    {q:"As a student the 15% discount helps, but honestly I'd pay full price. Clean floor, working equipment, and Tanvir bhai's HIIT class is addictive.",n:"Sakib Hasan, 22",m:"Starter member · Student"},
+    {q:"After my second baby I thought fitness was over for me. Nadia apa's yoga and Sharmin apa's meal plan proved me wrong — gently, week by week.",n:"Nasrin Akter, 37",m:"Pro member · Postnatal comeback"}
+  ];
+  const card=$("#storyCard"); if(!card)return;
+  let idx=0,timer;
+  const dots=$("#storyDots");
+  dots.innerHTML=stories.map((_,i)=>`<button role="tab" aria-label="Story ${i+1}"></button>`).join("");
+  function show(i){
+    idx=(i+stories.length)%stories.length;const s=stories[idx];
+    card.innerHTML=`<p class="stars" aria-label="5 out of 5 stars">★★★★★</p>
+      <blockquote>“${s.q}”</blockquote><figcaption><b>${s.n}</b>${s.m}</figcaption>`;
+    $$("button",dots).forEach((d,j)=>d.classList.toggle("active",j===idx));
+  }
+  function auto(){clearInterval(timer);timer=setInterval(()=>show(idx+1),6000);}
+  $("#storyPrev")?.addEventListener("click",()=>{show(idx-1);auto();});
+  $("#storyNext")?.addEventListener("click",()=>{show(idx+1);auto();});
+  $$("button",dots).forEach((d,i)=>d.addEventListener("click",()=>{show(i);auto();}));
+  show(0);auto();
+});
