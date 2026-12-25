@@ -5,13 +5,325 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin Panel — IronPulse Fitness Club</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c8f31d'/%3E%3Cpath d='M36 8 16 36h12l-4 20L46 26H33z' fill='%23141414'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-<main class="wrap" style="padding:4rem 0;text-align:center">
-  <h1 style="font-family:var(--cond);font-size:2.6rem;text-transform:uppercase">IronPulse Admin</h1>
-  <p style="color:var(--muted);margin:1rem 0 1.6rem">The admin dashboard is being built. Please check back soon.</p>
-  <a class="btn btn-lime" href="index.html">← Back to website</a>
-</main>
+<body class="admin-body">
+<div class="admin-login" id="loginView">
+  <form class="login-card" id="loginForm" novalidate>
+    <span class="logo-mark big" aria-hidden="true"><svg viewBox="0 0 48 48" width="38" height="38"><path d="M26 4 10 28h10l-4 16L34 18H23z" fill="currentColor"/></svg></span>
+    <h1>IronPulse <span class="grad">Admin</span></h1>
+    <p>Manage plans, classes, trainers, trial bookings and messages. Changes appear on the website immediately.</p>
+    <label>Admin password
+      <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password"></label>
+    <p class="form-error" id="loginError" role="alert" hidden>❌ Wrong password. Demo password is in the README.</p>
+    <button class="btn btn-lime btn-lg" type="submit">🔐 Log In to Dashboard</button>
+    <a class="back-site" href="index.html">← Back to website</a>
+  </form>
+</div>
+<div class="admin-app" id="adminApp" hidden>
+  <aside class="admin-side">
+    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30"><path d="M26 4 10 28h10l-4 16L34 18H23z" fill="currentColor"/></svg></span>
+    <span class="logo-text">IRON<em>PULSE</em><small>ADMIN PANEL</small></span></a>
+    <nav class="admin-nav" aria-label="Admin sections">
+      <button class="active" data-panel="dashboard">📊 Dashboard</button>
+      <button data-panel="plans">💰 Membership Plans</button>
+      <button data-panel="classes">🗓 Classes</button>
+      <button data-panel="trainers">👥 Trainers</button>
+      <button data-panel="bookings">🎟 Trial Bookings <span class="nav-badge" id="badgeBookings" hidden></span></button>
+      <button data-panel="messages">✉️ Messages <span class="nav-badge" id="badgeMessages" hidden></span></button>
+      <button data-panel="settings">⚙️ Settings</button>
+    </nav>
+    <div class="admin-side-foot">
+      <a class="btn btn-ghost" href="index.html">🌐 View Website</a>
+      <button class="btn btn-admin" id="logoutBtn">Log Out</button>
+    </div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-top">
+      <h1 id="adminTitle">Dashboard</h1>
+      <p id="adminDate"></p>
+    </header>
+    <section class="admin-panel active" id="panel-dashboard">
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="admin-card">
+        <h2>Latest trial bookings</h2>
+        <div class="table-wrap"><table class="admin-table">
+          <thead><tr><th>Reference</th><th>Name</th><th>Phone</th><th>Goal</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody id="recentBookings"></tbody>
+        </table></div>
+        <p class="admin-empty" id="recentEmpty" hidden>No trial bookings yet — share the website and watch them arrive!</p>
+      </div>
+    </section>
+    <section class="admin-panel" id="panel-plans"></section>
+    <section class="admin-panel" id="panel-classes"></section>
+    <section class="admin-panel" id="panel-trainers"></section>
+    <section class="admin-panel" id="panel-bookings"></section>
+    <section class="admin-panel" id="panel-messages"></section>
+    <section class="admin-panel" id="panel-settings"></section>
+  </main>
+</div>
+<script src="js/app.js"></script>
+<script>
+"use strict";
+const DEMO_PASSWORD="admin123";
+const loginView=document.querySelector("#loginView"),adminApp=document.querySelector("#adminApp");
+function isLoggedIn(){return sessionStorage.getItem("ironpulse_admin")==="1";}
+function showApp(){
+  loginView.hidden=true;adminApp.hidden=false;
+  document.querySelector("#adminDate").textContent=
+    new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  renderDashboard(); if(window.renderAdminSections)renderAdminSections();
+}
+document.querySelector("#loginForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(document.querySelector("#loginPassword").value===DEMO_PASSWORD){
+    sessionStorage.setItem("ironpulse_admin","1");showApp();
+  }else{
+    document.querySelector("#loginError").hidden=false;
+    document.querySelector("#loginPassword").classList.add("invalid");
+  }
+});
+document.querySelector("#logoutBtn").addEventListener("click",()=>{
+  sessionStorage.removeItem("ironpulse_admin");location.reload();
+});
+const TITLES={dashboard:"Dashboard",plans:"Membership Plans",classes:"Classes",trainers:"Trainers",
+  bookings:"Trial Bookings",messages:"Messages / Inbox",settings:"Website Settings"};
+document.querySelectorAll(".admin-nav button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".admin-nav button").forEach(b=>b.classList.toggle("active",b===btn));
+    document.querySelectorAll(".admin-panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+btn.dataset.panel));
+    document.querySelector("#adminTitle").textContent=TITLES[btn.dataset.panel];
+    if(btn.dataset.panel==="dashboard")renderDashboard();
+    if(window.renderAdminSections)renderAdminSections();
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+function statusBadge(s){return `<span class="status status-${s.toLowerCase()}">${IP.esc(s)}</span>`;}
+function renderDashboard(){
+  const plans=IP.load("plans"),classes=IP.load("classes"),trainers=IP.load("trainers"),
+        bookings=IP.load("bookings"),messages=IP.load("messages"),news=IP.load("newsletter");
+  const pending=bookings.filter(b=>b.status==="Pending").length;
+  const unread=messages.filter(m=>!m.read).length;
+  const stats=[
+    ["💰",plans.length,"Membership plans"],["🗓",classes.length,"Weekly classes"],
+    ["👥",trainers.length,"Trainers"],["🎟",bookings.length,"Trial bookings"],
+    ["⏳",pending,"Pending trials"],["✉️",unread,"Unread messages"],
+    ["📰",news.length,"Newsletter subscribers"],
+    ["⭐",plans.find(p=>p.popular)?.name||"—","Most popular plan"]];
+  document.querySelector("#statGrid").innerHTML=stats.map(([icon,num,label])=>
+    `<div class="stat-card"><span class="stat-icon" aria-hidden="true">${icon}</span>
+     <strong>${IP.esc(num)}</strong><span>${label}</span></div>`).join("");
+  const recent=bookings.slice(0,6);
+  document.querySelector("#recentBookings").innerHTML=recent.map(b=>
+    `<tr><td><b>${IP.esc(b.ref)}</b></td><td>${IP.esc(b.name)}</td><td>${IP.esc(b.phone)}</td>
+     <td>${IP.esc(b.goal)}</td><td>${IP.esc(b.date)} · ${IP.esc(b.time)}</td><td>${statusBadge(b.status)}</td></tr>`).join("");
+  document.querySelector("#recentEmpty").hidden=recent.length>0;
+  const bb=document.querySelector("#badgeBookings"),bm=document.querySelector("#badgeMessages");
+  bb.textContent=pending;bb.hidden=!pending; bm.textContent=unread;bm.hidden=!unread;
+}
+
+/* ---- Manage plans, classes, trainers ---- */
+window.__adminRenderers=window.__adminRenderers||[];
+function renderAdminSections(){window.__adminRenderers.forEach(fn=>fn());}
+const DAYS=["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"];
+const CATS=["Strength","HIIT","Yoga","Cardio","Boxing","Dance"];
+function crudPanel(key,cfg){
+  const el=document.querySelector("#panel-"+key); if(!el)return;
+  const items=IP.load(key);
+  el.innerHTML=`
+   <div class="admin-card"><h2>${cfg.editing?"✏️ Edit":"➕ Add"} ${cfg.singular}</h2>
+    <form class="admin-form" id="${key}Form">
+      ${cfg.fields.map(f=>f.type==="checkbox"
+        ?`<label class="check-row"><input type="checkbox" name="${f.name}"> ${f.label}</label>`
+        :`<label class="${f.full?"full":""}">${f.label}
+           ${f.type==="select"
+             ?`<select name="${f.name}">${f.options.map(o=>`<option>${o}</option>`).join("")}</select>`
+             :f.type==="textarea"
+             ?`<textarea name="${f.name}" rows="4" placeholder="${f.ph||""}"></textarea>`
+             :`<input name="${f.name}" type="${f.type||"text"}" ${f.step?`step="${f.step}"`:""} placeholder="${f.ph||""}">`}
+          </label>`).join("")}
+      <div class="btn-row">
+        <button class="btn btn-lime" type="submit">${cfg.editing?"💾 Save Changes":"➕ Add "+cfg.singular}</button>
+        ${cfg.editing?`<button class="btn btn-ghost" type="button" id="${key}Cancel">Cancel edit</button>`:""}
+      </div>
+    </form></div>
+   <div class="admin-card"><h2>All ${cfg.plural} (${items.length})</h2>
+    <div class="table-wrap"><table class="admin-table">
+     <thead><tr>${cfg.columns.map(c=>`<th>${c[0]}</th>`).join("")}<th>Actions</th></tr></thead>
+     <tbody>${items.map(it=>`<tr>${cfg.columns.map(c=>`<td>${c[1](it)}</td>`).join("")}
+       <td><div class="row-actions">
+         <button class="icon-btn" data-edit="${it.id}">✏️ Edit</button>
+         <button class="icon-btn danger" data-del="${it.id}">🗑 Delete</button>
+       </div></td></tr>`).join("")}</tbody></table></div>
+    ${items.length?"":'<p class="admin-empty">Nothing here yet — add the first one above.</p>'}
+   </div>`;
+  const form=el.querySelector("#"+key+"Form");
+  if(cfg.editing){
+    const it=items.find(i=>i.id===cfg.editing);
+    if(it)cfg.fields.forEach(f=>{
+      const input=form.elements[f.name]; if(!input)return;
+      if(f.type==="checkbox")input.checked=!!it[f.name];
+      else input.value=f.name==="features"?(it.features||[]).join("\n"):(it[f.name]??"");
+    });
+  }
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    const data={};
+    cfg.fields.forEach(f=>{
+      const input=form.elements[f.name];
+      if(f.type==="checkbox")data[f.name]=input.checked;
+      else if(f.name==="features")data.features=input.value.split("\n").map(s=>s.trim()).filter(Boolean);
+      else if(f.type==="number")data[f.name]=parseFloat(input.value)||0;
+      else data[f.name]=input.value.trim();
+    });
+    if(!data[cfg.required]){toast("⚠️ Please fill the "+cfg.required+" field.");return;}
+    let list=IP.load(key);
+    if(cfg.editing)list=list.map(i=>i.id===cfg.editing?{...i,...data}:i);
+    else list.push({id:IP.uid(key[0]),...data});
+    if(key==="plans"&&data.popular){
+      const keepId=cfg.editing||list[list.length-1].id;
+      list=list.map(p=>({...p,popular:p.id===keepId}));
+    }
+    IP.save(key,list);cfg.editing=null;
+    toast("✅ Saved! The website now shows the update.");
+    renderAdminSections();renderDashboard();
+  });
+  el.querySelector("#"+key+"Cancel")?.addEventListener("click",()=>{cfg.editing=null;renderAdminSections();});
+  el.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{
+    cfg.editing=b.dataset.edit;renderAdminSections();
+    el.scrollIntoView({behavior:"smooth"});
+  }));
+  el.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    if(!confirm("Delete this "+cfg.singular.toLowerCase()+"? It will disappear from the website."))return;
+    IP.save(key,IP.load(key).filter(i=>i.id!==b.dataset.del));
+    if(cfg.editing===b.dataset.del)cfg.editing=null;
+    toast("🗑 Deleted.");renderAdminSections();renderDashboard();
+  }));
+}
+const CRUD={
+  plans:{singular:"Plan",plural:"Plans",required:"name",editing:null,
+    fields:[{name:"name",label:"Plan name *",ph:"e.g. Pro"},
+      {name:"monthly",label:"Monthly price (৳)",type:"number"},
+      {name:"yearly",label:"Yearly price (৳)",type:"number"},
+      {name:"popular",label:"⭐ Most popular plan",type:"checkbox"},
+      {name:"features",label:"Features (one per line)",type:"textarea",full:true,ph:"Full gym floor access\nUnlimited classes"}],
+    columns:[["Plan",p=>`<b>${IP.esc(p.name)}</b>${p.popular?" ⭐":""}`],
+      ["Monthly",p=>IP.money(p.monthly)],["Yearly",p=>IP.money(p.yearly)],
+      ["Features",p=>(p.features||[]).length+" included"]]},
+  classes:{singular:"Class",plural:"Classes",required:"name",editing:null,
+    fields:[{name:"name",label:"Class name *",ph:"e.g. Sunrise HIIT"},
+      {name:"day",label:"Day",type:"select",options:DAYS},
+      {name:"time",label:"Time",ph:"e.g. 7:00 AM"},
+      {name:"category",label:"Category",type:"select",options:CATS},
+      {name:"trainer",label:"Trainer",ph:"e.g. Arif Rahman"},
+      {name:"intensity",label:"Intensity",type:"select",options:["Low","Medium","High"]}],
+    columns:[["Class",c=>`<b>${IP.esc(c.name)}</b>`],["Day",c=>IP.esc(c.day)],
+      ["Time",c=>IP.esc(c.time)],["Category",c=>IP.esc(c.category)],
+      ["Trainer",c=>IP.esc(c.trainer)],["Intensity",c=>IP.esc(c.intensity)]]},
+  trainers:{singular:"Trainer",plural:"Trainers",required:"name",editing:null,
+    fields:[{name:"name",label:"Trainer name *",ph:"e.g. Arif Rahman"},
+      {name:"role",label:"Role / speciality",ph:"e.g. Head Coach · Strength"},
+      {name:"exp",label:"Experience (years)",type:"number"},
+      {name:"rating",label:"Rating (out of 5)",type:"number",step:"0.1"},
+      {name:"bio",label:"Short bio",type:"textarea",full:true}],
+    columns:[["Trainer",t=>`<b>${IP.esc(t.name)}</b>`],["Role",t=>IP.esc(t.role)],
+      ["Experience",t=>IP.esc(t.exp)+" yrs"],["Rating",t=>IP.esc(t.rating)+"★"]]}
+};
+window.__adminRenderers.push(()=>{Object.entries(CRUD).forEach(([k,cfg])=>crudPanel(k,cfg));});
+
+/* ---- Trial bookings, messages inbox, website settings ---- */
+window.__adminRenderers.push(()=>{
+  /* Bookings */
+  const bEl=document.querySelector("#panel-bookings");
+  if(bEl){
+    const bookings=IP.load("bookings");
+    bEl.innerHTML=`<div class="admin-card"><h2>Free-trial bookings (${bookings.length})</h2>
+      <div class="table-wrap"><table class="admin-table">
+      <thead><tr><th>Reference</th><th>Name</th><th>Phone</th><th>Goal</th><th>When</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${bookings.map(b=>`<tr><td><b>${IP.esc(b.ref)}</b></td><td>${IP.esc(b.name)}</td>
+        <td><a href="tel:${IP.esc(b.phone)}">${IP.esc(b.phone)}</a></td><td>${IP.esc(b.goal)}</td>
+        <td>${IP.esc(b.date)} · ${IP.esc(b.time)}</td><td>${statusBadge(b.status)}</td>
+        <td><div class="row-actions">
+          ${b.status!=="Confirmed"?`<button class="icon-btn" data-confirm="${b.id}">✅ Confirm</button>`:""}
+          ${b.status!=="Cancelled"?`<button class="icon-btn" data-cancel="${b.id}">🚫 Cancel</button>`:""}
+          <button class="icon-btn danger" data-delbooking="${b.id}">🗑</button>
+        </div></td></tr>`).join("")}</tbody></table></div>
+      ${bookings.length?"":'<p class="admin-empty">No bookings yet. When a visitor books a free trial on the website, it appears here instantly.</p>'}
+    </div>`;
+    const setStatus=(id,status)=>{
+      IP.save("bookings",IP.load("bookings").map(b=>b.id===id?{...b,status}:b));
+      toast("✅ Booking "+status.toLowerCase()+".");renderAdminSections();renderDashboard();};
+    bEl.querySelectorAll("[data-confirm]").forEach(x=>x.addEventListener("click",()=>setStatus(x.dataset.confirm,"Confirmed")));
+    bEl.querySelectorAll("[data-cancel]").forEach(x=>x.addEventListener("click",()=>setStatus(x.dataset.cancel,"Cancelled")));
+    bEl.querySelectorAll("[data-delbooking]").forEach(x=>x.addEventListener("click",()=>{
+      if(!confirm("Delete this booking permanently?"))return;
+      IP.save("bookings",IP.load("bookings").filter(b=>b.id!==x.dataset.delbooking));
+      toast("🗑 Booking deleted.");renderAdminSections();renderDashboard();}));
+  }
+  /* Messages */
+  const mEl=document.querySelector("#panel-messages");
+  if(mEl){
+    const messages=IP.load("messages"),news=IP.load("newsletter");
+    mEl.innerHTML=`<div class="admin-card"><h2>Inbox (${messages.filter(m=>!m.read).length} unread)</h2>
+      ${messages.length?messages.map(m=>`<article class="msg-card ${m.read?"":"unread"}">
+        <header><b>${IP.esc(m.name)}</b><time>${new Date(m.created).toLocaleString("en-GB")}</time></header>
+        <span class="msg-contact">${IP.esc(m.contact)}</span><p>${IP.esc(m.body)}</p>
+        <div class="row-actions">
+          ${m.read?"":`<button class="icon-btn" data-read="${m.id}">✔ Mark read</button>`}
+          <button class="icon-btn danger" data-delmsg="${m.id}">🗑 Delete</button>
+        </div></article>`).join("")
+      :'<p class="admin-empty">No messages yet — website contact-form messages land here.</p>'}
+      </div>
+      <div class="admin-card"><h2>Newsletter subscribers (${news.length})</h2>
+      ${news.length?`<p style="color:var(--muted)">${news.map(IP.esc).join(" · ")}</p>`
+        :'<p class="admin-empty">No subscribers yet.</p>'}</div>`;
+    mEl.querySelectorAll("[data-read]").forEach(x=>x.addEventListener("click",()=>{
+      IP.save("messages",IP.load("messages").map(m=>m.id===x.dataset.read?{...m,read:true}:m));
+      renderAdminSections();renderDashboard();}));
+    mEl.querySelectorAll("[data-delmsg]").forEach(x=>x.addEventListener("click",()=>{
+      if(!confirm("Delete this message?"))return;
+      IP.save("messages",IP.load("messages").filter(m=>m.id!==x.dataset.delmsg));
+      toast("🗑 Message deleted.");renderAdminSections();renderDashboard();}));
+  }
+  /* Settings */
+  const sEl=document.querySelector("#panel-settings");
+  if(sEl){
+    const s=IP.load("settings");
+    sEl.innerHTML=`<div class="admin-card"><h2>Website settings</h2>
+      <form class="admin-form" id="settingsForm">
+        <label>Club name<input name="name" value="${IP.esc(s.name)}"></label>
+        <label>Phone<input name="phone" value="${IP.esc(s.phone)}"></label>
+        <label>Email<input name="email" value="${IP.esc(s.email)}"></label>
+        <label>Opening hours<input name="hours" value="${IP.esc(s.hours)}"></label>
+        <label class="full">Address<input name="address" value="${IP.esc(s.address)}"></label>
+        <label class="full">Announcement bar (top of website — leave empty to hide)
+          <input name="announcement" value="${IP.esc(s.announcement)}" placeholder="e.g. Eid offer: 30% off yearly plans!"></label>
+        <div class="btn-row"><button class="btn btn-lime" type="submit">💾 Save Settings</button></div>
+      </form></div>
+      <div class="admin-card"><h2>Demo data</h2>
+        <p style="color:var(--muted);margin-bottom:1rem">Restore the original plans, classes, trainers and settings.
+        Bookings, messages and subscribers are kept.</p>
+        <button class="btn btn-admin" id="resetData">↺ Reset Demo Data</button></div>`;
+    sEl.querySelector("#settingsForm").addEventListener("submit",e=>{
+      e.preventDefault();
+      const fd=new FormData(e.target),next={};
+      ["name","phone","email","hours","address","announcement"].forEach(k=>next[k]=String(fd.get(k)||"").trim());
+      IP.save("settings",next);
+      toast("✅ Settings saved — check the website!");renderDashboard();
+    });
+    sEl.querySelector("#resetData").addEventListener("click",()=>{
+      if(!confirm("Restore original demo plans, classes, trainers and settings?"))return;
+      ["plans","classes","trainers","settings"].forEach(k=>IP.save(k,structuredClone(IP.DEFAULTS[k])));
+      toast("↺ Demo data restored.");renderAdminSections();renderDashboard();
+    });
+  }
+});
+/*ADMIN-MORE*/
+if(isLoggedIn())showApp();
+</script>
 </body>
 </html>
