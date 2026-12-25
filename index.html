@@ -138,10 +138,111 @@
   </div>
   <div class="story-dots" id="storyDots" role="tablist" aria-label="Choose story"></div>
 </section>
+
+<section class="section section-alt" id="trial">
+  <div class="wrap trial-grid">
+    <div class="reveal">
+      <p class="sec-kicker">Free Trial</p>
+      <h2 class="bmi-title">Your first session<br>is <span class="grad">on us.</span></h2>
+      <p class="bmi-copy">Book a free trial and get a full workout, a body-composition scan and a coach consultation — no card, no pressure, no joining fee this month.</p>
+      <ul class="trial-perks">
+        <li><b>1</b><span><strong>Pick a time</strong> that suits your day — morning to night.</span></li>
+        <li><b>2</b><span><strong>We confirm by phone</strong> within club hours, usually under an hour.</span></li>
+        <li><b>3</b><span><strong>Show your reference ID</strong> at the front desk and start training.</span></li>
+      </ul>
+      <div class="trial-contact">
+        <p>📍 <span data-setting="address">Level 4, House 12, Road 5, Dhanmondi, Dhaka 1205</span></p>
+        <p>🕐 <span data-setting="hours">Sat–Thu 6:00 AM – 10:00 PM · Friday 8:00 AM – 8:00 PM</span></p>
+        <p>📞 <a data-setting="phone" data-setting-href="phone" href="tel:+8801712345678">+880 1712-345678</a></p>
+      </div>
+    </div>
+    <form class="form-card reveal" id="trialForm" novalidate>
+      <h3 class="form-title">Book my free trial</h3>
+      <label>Your name *<input type="text" id="trialName" placeholder="e.g. Ariful Islam" autocomplete="name"></label>
+      <label>Mobile number *<input type="tel" id="trialPhone" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel"></label>
+      <label>I'm interested in
+        <select id="trialGoal">
+          <option>Free trial session</option><option>Weight loss</option><option>Muscle building</option>
+          <option>General fitness</option><option>Personal training</option>
+        </select></label>
+      <div class="form-row">
+        <label>Preferred date *<input type="date" id="trialDate"></label>
+        <label>Preferred time
+          <select id="trialTime"><option>7:00 AM</option><option>10:00 AM</option><option>12:00 PM</option>
+          <option>4:00 PM</option><option>6:00 PM</option><option selected>7:00 PM</option><option>8:30 PM</option></select></label>
+      </div>
+      <p class="form-error" id="trialError" role="alert" hidden></p>
+      <button class="btn btn-lime btn-lg" type="submit">Confirm Free Trial →</button>
+      <div class="trial-success" id="trialSuccess" hidden role="status"></div>
+    </form>
+  </div>
+</section>
+<section class="section wrap" id="faq">
+  <div class="sec-head center reveal">
+    <p class="sec-kicker">Questions</p><h2>Before you <span class="grad">ask</span></h2>
+  </div>
+  <div class="faq-list reveal" id="faqList"></div>
+</section>
+<section class="section section-alt" id="contact">
+  <div class="wrap contact-grid">
+    <div class="reveal">
+      <p class="sec-kicker">Get In Touch</p>
+      <h2 class="bmi-title">Visit the <span class="grad">club</span></h2>
+      <div class="contact-cards">
+        <div class="contact-card"><span aria-hidden="true">📍</span><div><strong>Address</strong><p data-setting="address">Level 4, House 12, Road 5, Dhanmondi, Dhaka 1205</p></div></div>
+        <div class="contact-card"><span aria-hidden="true">🕐</span><div><strong>Opening hours</strong><p data-setting="hours">Sat–Thu 6:00 AM – 10:00 PM · Friday 8:00 AM – 8:00 PM</p></div></div>
+        <div class="contact-card"><span aria-hidden="true">📞</span><div><strong>Call / WhatsApp</strong><p><a data-setting="phone" data-setting-href="phone" href="tel:+8801712345678">+880 1712-345678</a></p></div></div>
+        <div class="contact-card"><span aria-hidden="true">✉️</span><div><strong>Email</strong><p><a data-setting="email" data-setting-href="email" href="mailto:hello@ironpulsefitness.club">hello@ironpulsefitness.club</a></p></div></div>
+      </div>
+    </div>
+    <form class="form-card reveal" id="contactForm" novalidate>
+      <h3 class="form-title">Send us a message</h3>
+      <label>Your name *<input type="text" id="msgName" placeholder="Your name" autocomplete="name"></label>
+      <label>Email or mobile *<input type="text" id="msgContact" placeholder="you@example.com or 01XXXXXXXXX"></label>
+      <label>Message *<textarea id="msgBody" rows="4" placeholder="Ask about plans, classes, personal training…"></textarea></label>
+      <p class="form-error" id="msgError" role="alert" hidden></p>
+      <button class="btn btn-lime btn-lg" type="submit">Send Message</button>
+      <p class="form-ok" id="msgOk" role="status" hidden>✅ Message sent! We reply within club hours.</p>
+    </form>
+  </div>
+</section>
 <!--MORE-->
 </main>
 <!--FOOT-->
-<footer class="footer-mini wrap"><p>© <span id="year"></span> <span data-setting="name">IronPulse Fitness Club</span> · Dhanmondi, Dhaka</p></footer>
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30"><path d="M26 4 10 28h10l-4 16L34 18H23z" fill="currentColor"/></svg></span>
+      <span class="logo-text">IRON<em>PULSE</em><small>FITNESS CLUB · DHAKA</small></span></a>
+      <p class="footer-about">Dhaka's premium training club since 2014. Strength, sweat and community — in the heart of Dhanmondi.</p>
+      <a class="btn btn-admin" href="admin.html">🔐 Admin Panel</a>
+    </div>
+    <nav aria-label="Footer">
+      <h3>Explore</h3>
+      <a href="#plans">Membership Plans</a><a href="#classes">Class Schedule</a>
+      <a href="#trainers">Our Trainers</a><a href="#bmi">BMI Calculator</a><a href="#trial">Free Trial</a>
+    </nav>
+    <div>
+      <h3>Club Hours</h3>
+      <p data-setting="hours">Sat–Thu 6:00 AM – 10:00 PM · Friday 8:00 AM – 8:00 PM</p>
+      <p data-setting="address">Level 4, House 12, Road 5, Dhanmondi, Dhaka 1205</p>
+      <p><a data-setting="phone" data-setting-href="phone" href="tel:+8801712345678">+880 1712-345678</a></p>
+    </div>
+    <div>
+      <h3>Training Tips, Monthly</h3>
+      <p>One useful email a month. Workouts, offers, member wins — no spam.</p>
+      <form class="newsletter" id="newsletterForm" novalidate>
+        <label class="sr-only" for="newsEmail">Email address</label>
+        <input type="email" id="newsEmail" placeholder="Your email address" autocomplete="email">
+        <button class="btn btn-lime" type="submit">Join</button>
+      </form>
+      <p class="form-ok" id="newsOk" role="status" hidden>✅ You're in! See you in your inbox.</p>
+      <p class="form-error" id="newsError" role="alert" hidden></p>
+    </div>
+  </div>
+  <div class="wrap footer-bottom"><p>© <span id="year"></span> <span data-setting="name">IronPulse Fitness Club</span>. All rights reserved.</p>
+  <p>Train hard · Recover harder · Stay consistent</p></div>
+</footer>
 <!--CHAT-->
 <script src="js/app.js"></script>
 </body>
