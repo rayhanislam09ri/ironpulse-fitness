@@ -82,3 +82,73 @@ document.addEventListener("DOMContentLoaded",()=>{
     counters.forEach(c=>io.observe(c));
   } else counters.forEach(c=>c.textContent=(+c.dataset.count).toLocaleString("en-IN"));
 });
+
+document.addEventListener("DOMContentLoaded",()=>{
+  /* ---- Membership plans with monthly/yearly toggle ---- */
+  const grid=$("#plansGrid"); let billing="monthly";
+  function renderPlans(){
+    if(!grid)return;
+    const plans=IP.load("plans");
+    grid.innerHTML=plans.map(p=>{
+      const price=billing==="monthly"?p.monthly:p.yearly;
+      const per=billing==="monthly"?"per month, cancel anytime":
+        `per year · only ${IP.money(Math.round(p.yearly/12))}/month — 2 months free`;
+      return `<article class="plan-card reveal in ${p.popular?"popular":""}">
+        ${p.popular?'<span class="pop-badge">MOST POPULAR</span>':""}
+        <p class="plan-name">${IP.esc(p.name)}</p>
+        <p class="plan-price">${IP.money(price)}<small>/${billing==="monthly"?"mo":"yr"}</small></p>
+        <p class="plan-per">${per}</p>
+        <ul class="plan-feats">${(p.features||[]).map(f=>`<li>${IP.esc(f)}</li>`).join("")}</ul>
+        <a class="btn ${p.popular?"btn-lime":"btn-ghost"}" href="#trial" data-plan="${IP.esc(p.name)}">Start with ${IP.esc(p.name)}</a>
+      </article>`;}).join("");
+    $$("[data-plan]",grid).forEach(a=>a.addEventListener("click",()=>{
+      const sel=$("#trialGoal"); if(sel)sel.value="Membership — "+a.dataset.plan;
+    }));
+  }
+  const bm=$("#btMonthly"),by=$("#btYearly");
+  function setBilling(b){billing=b;
+    bm?.classList.toggle("active",b==="monthly");by?.classList.toggle("active",b==="yearly");
+    bm?.setAttribute("aria-pressed",b==="monthly");by?.setAttribute("aria-pressed",b==="yearly");
+    renderPlans();}
+  bm?.addEventListener("click",()=>setBilling("monthly"));
+  by?.addEventListener("click",()=>setBilling("yearly"));
+  renderPlans();
+
+  /* ---- Class schedule: day/category filter + search ---- */
+  const cGrid=$("#classesGrid"); if(!cGrid)return;
+  const days=["All","Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"];
+  const todayName=new Date().toLocaleDateString("en-US",{weekday:"long"});
+  let fDay="All",fCat="All",query="";
+  const dayChips=$("#dayChips"),catChips=$("#catChips");
+  function chips(el,items,current,fn){
+    el.innerHTML=items.map(i=>`<button class="chip ${i===current?"active":""}" data-v="${IP.esc(i)}" aria-pressed="${i===current}">${i==="All"?"All":IP.esc(i)}${i===todayName?" · Today":""}</button>`).join("");
+    $$(".chip",el).forEach(c=>c.addEventListener("click",()=>fn(c.dataset.v)));
+  }
+  function renderClasses(){
+    const all=IP.load("classes");
+    const cats=["All",...new Set(all.map(c=>c.category))];
+    chips(dayChips,days,fDay,v=>{fDay=v;renderClasses();});
+    chips(catChips,cats,fCat,v=>{fCat=v;renderClasses();});
+    const list=all.filter(c=>(fDay==="All"||c.day===fDay)&&(fCat==="All"||c.category===fCat)&&
+      (c.name+" "+c.trainer+" "+c.category).toLowerCase().includes(query));
+    cGrid.innerHTML=list.map(c=>`<article class="class-card">
+      <div class="class-top"><span class="class-cat" data-cat="${IP.esc(c.category)}">${IP.esc(c.category)}</span>
+      <span class="intensity" data-level="${IP.esc(c.intensity)}"><i></i>${IP.esc(c.intensity)}</span></div>
+      <h3>${IP.esc(c.name)}</h3>
+      <div class="class-meta"><span>🗓 <b>${IP.esc(c.day)}</b>${c.day===todayName?" (today)":""} · 🕐 <b>${IP.esc(c.time)}</b></span>
+      <span>👤 Coach <b>${IP.esc(c.trainer)}</b></span></div>
+      <p class="class-book"><a href="#trial" data-class="${IP.esc(c.name)}">Book a free trial seat →</a></p>
+    </article>`).join("");
+    $("#classesEmpty").hidden=list.length>0;
+    $$("[data-class]",cGrid).forEach(a=>a.addEventListener("click",()=>{
+      const sel=$("#trialGoal"); if(sel)sel.value="Free trial class — "+a.dataset.class;
+    }));
+    const next=$("#heroNext");
+    if(next){const todays=all.filter(c=>c.day===todayName);
+      next.innerHTML=`<span class="tag">TODAY</span><p>${todays.length?
+        todays.map(c=>`<b>${IP.esc(c.name)}</b> · ${IP.esc(c.time)}`).join(" &nbsp;|&nbsp; "):
+        "Open gym all day — come train at your pace."}</p>`;}
+  }
+  $("#classSearch")?.addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderClasses();});
+  renderClasses();
+});
