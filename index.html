@@ -92,6 +92,52 @@
     </div>
   </div>
 </section>
+
+<section class="section wrap" id="trainers">
+  <div class="sec-head reveal">
+    <p class="sec-kicker">Meet The Coaches</p><h2>Trainers who <span class="grad">show up</span> for you</h2>
+    <p>Certified, experienced and genuinely friendly — every IronPulse coach will know your name and your goal.</p>
+  </div>
+  <div class="trainers-grid" id="trainersGrid"></div>
+</section>
+<section class="section section-alt" id="bmi">
+  <div class="wrap bmi-grid">
+    <div class="reveal">
+      <p class="sec-kicker">Know Your Numbers</p>
+      <h2 class="bmi-title">BMI <span class="grad">Calculator</span></h2>
+      <p class="bmi-copy">Body Mass Index is a quick starting point — not the full story. Check yours, then let a coach build the real plan with a free body-composition scan at the club.</p>
+      <ul class="bmi-scale" aria-hidden="true">
+        <li><i style="background:#5cc8ff"></i>Under 18.5 · Underweight</li>
+        <li><i style="background:#3ddc84"></i>18.5–24.9 · Healthy</li>
+        <li><i style="background:#ffb01a"></i>25–29.9 · Overweight</li>
+        <li><i style="background:#ff4d4d"></i>30+ · Obese</li>
+      </ul>
+    </div>
+    <form class="bmi-card reveal" id="bmiForm" novalidate>
+      <label>Height (cm)<input type="number" id="bmiHeight" min="100" max="230" placeholder="e.g. 170" inputmode="decimal"></label>
+      <label>Weight (kg)<input type="number" id="bmiWeight" min="30" max="250" placeholder="e.g. 68" inputmode="decimal"></label>
+      <p class="form-error" id="bmiError" role="alert" hidden></p>
+      <button class="btn btn-lime btn-lg" type="submit">Calculate My BMI</button>
+      <div class="bmi-result" id="bmiResult" hidden>
+        <p class="bmi-value" id="bmiValue">—</p>
+        <div class="bmi-bar"><span id="bmiMarker"></span></div>
+        <p id="bmiAdvice"></p>
+        <a class="btn btn-ghost" href="#trial">Get my free coach plan →</a>
+      </div>
+    </form>
+  </div>
+</section>
+<section class="section wrap" id="stories">
+  <div class="sec-head center reveal">
+    <p class="sec-kicker">Member Stories</p><h2>Real people. <span class="grad">Real progress.</span></h2>
+  </div>
+  <div class="story-box reveal">
+    <button class="story-nav" id="storyPrev" aria-label="Previous story">‹</button>
+    <figure class="story" id="storyCard" aria-live="polite"></figure>
+    <button class="story-nav" id="storyNext" aria-label="Next story">›</button>
+  </div>
+  <div class="story-dots" id="storyDots" role="tablist" aria-label="Choose story"></div>
+</section>
 <!--MORE-->
 </main>
 <!--FOOT-->
