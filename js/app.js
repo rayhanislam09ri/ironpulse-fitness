@@ -210,3 +210,113 @@ document.addEventListener("DOMContentLoaded",()=>{
   $$("button",dots).forEach((d,i)=>d.addEventListener("click",()=>{show(i);auto();}));
   show(0);auto();
 });
+
+function toast(msg){
+  let t=$(".toast"); if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t);}
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),4200);
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  /* Plan/class buttons pre-select the trial goal (create option if needed) */
+  document.addEventListener("click",e=>{
+    const a=e.target.closest("[data-plan],[data-class]"); if(!a)return;
+    const sel=$("#trialGoal"); if(!sel)return;
+    const val=a.dataset.plan?"Membership — "+a.dataset.plan:"Free trial class — "+a.dataset.class;
+    if(![...sel.options].some(o=>o.value===val))sel.add(new Option(val,val));
+  },true);
+
+  /* ---- Free-trial booking with validation + reference ID ---- */
+  const form=$("#trialForm");
+  if(form){
+    const dateEl=$("#trialDate");
+    dateEl.min=new Date().toISOString().slice(0,10);
+    form.addEventListener("submit",e=>{
+      e.preventDefault();
+      const name=$("#trialName"),phone=$("#trialPhone"),err=$("#trialError"),ok=$("#trialSuccess");
+      [name,phone,dateEl].forEach(el=>el.classList.remove("invalid"));
+      const fail=(m,el)=>{err.textContent=m;err.hidden=false;ok.hidden=true;el.classList.add("invalid");el.focus();};
+      if(name.value.trim().length<3)return fail("Please enter your full name.",name);
+      if(!/^01[3-9]\d{8}$/.test(phone.value.replace(/[\s-]/g,"")))
+        return fail("Please enter a valid Bangladeshi mobile number (01XXXXXXXXX).",phone);
+      if(!dateEl.value)return fail("Please pick your preferred trial date.",dateEl);
+      if(dateEl.value<dateEl.min)return fail("That date has already passed — please pick an upcoming date.",dateEl);
+      err.hidden=true;
+      const ref="IP-"+Math.random().toString(36).slice(2,8).toUpperCase();
+      const bookings=IP.load("bookings");
+      bookings.unshift({id:IP.uid("b"),ref,name:name.value.trim(),phone:phone.value.trim(),
+        goal:$("#trialGoal").value,date:dateEl.value,time:$("#trialTime").value,
+        status:"Pending",created:new Date().toISOString()});
+      IP.save("bookings",bookings);
+      ok.innerHTML=`<strong>✅ Trial booked, ${IP.esc(name.value.trim().split(" ")[0])}!</strong><br>
+        Show this reference ID at the front desk:<br><span class="ref">${ref}</span><br>
+        ${IP.esc(dateEl.value)} · ${IP.esc($("#trialTime").value)} — we'll call ${IP.esc(phone.value.trim())} to confirm.`;
+      ok.hidden=false; form.querySelectorAll("input").forEach(i=>i.value="");
+      toast("🎉 Free trial booked! Reference: "+ref);
+    });
+  }
+  /* ---- FAQ accordion ---- */
+  const faq=$("#faqList");
+  if(faq){
+    const s=IP.load("settings"),plans=IP.load("plans");
+    const cheapest=Math.min(...plans.map(p=>p.monthly));
+    const items=[
+      ["How much is membership?",`Plans start at ${IP.money(cheapest)}/month. Yearly billing gives you 2 months free, students get 15% off with ID, and there is no joining fee this month. See the Plans section for full details.`],
+      ["Can I try before joining?","Yes — your first session is completely free, including a body-composition scan and coach consultation. Book it in the Free Trial section and show your reference ID at the desk."],
+      ["Is there a ladies-only time?","Yes. Ladies-Only Strength runs Wednesdays at 11:00 AM, and our female coaches lead several classes through the week. The changing area is fully private."],
+      ["What should I bring?","Workout clothes, indoor training shoes, a towel and a water bottle. Lockers, showers and steam (Pro/Elite) are included — just bring a padlock or buy one at the desk."],
+      ["Can I pause or cancel?","Monthly plans can be cancelled anytime before the next billing date. Pro and Elite members can pause for up to 30 days per year for travel or illness."],
+      ["Where are you and when are you open?",`${s.address}. ${s.hours}. Call us at ${s.phone} for directions or parking help.`]
+    ];
+    faq.innerHTML=items.map(([q,a],i)=>`<div class="faq-item">
+      <button class="faq-q" aria-expanded="false" aria-controls="faqA${i}">${IP.esc(q)}<span class="chev" aria-hidden="true">⌄</span></button>
+      <div class="faq-a" id="faqA${i}"><p>${IP.esc(a)}</p></div></div>`).join("");
+    $$(".faq-item",faq).forEach(item=>{
+      const btn=$(".faq-q",item),panel=$(".faq-a",item);
+      btn.addEventListener("click",()=>{
+        const open=item.classList.contains("open");
+        $$(".faq-item.open",faq).forEach(o=>{o.classList.remove("open");$(".faq-a",o).style.maxHeight="0";$(".faq-q",o).setAttribute("aria-expanded","false");});
+        if(!open){item.classList.add("open");panel.style.maxHeight=panel.scrollHeight+"px";btn.setAttribute("aria-expanded","true");}
+      });
+    });
+  }
+  /* ---- Contact message -> admin inbox ---- */
+  const cForm=$("#contactForm");
+  cForm?.addEventListener("submit",e=>{
+    e.preventDefault();
+    const name=$("#msgName"),contact=$("#msgContact"),body=$("#msgBody"),err=$("#msgError");
+    [name,contact,body].forEach(el=>el.classList.remove("invalid"));
+    const fail=(m,el)=>{err.textContent=m;err.hidden=false;el.classList.add("invalid");el.focus();};
+    if(name.value.trim().length<2)return fail("Please enter your name.",name);
+    if(!(/^01[3-9]\d{8}$/.test(contact.value.replace(/[\s-]/g,""))||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.value.trim())))
+      return fail("Please enter a valid email or Bangladeshi mobile number.",contact);
+    if(body.value.trim().length<5)return fail("Please write a short message.",body);
+    err.hidden=true;
+    const msgs=IP.load("messages");
+    msgs.unshift({id:IP.uid("m"),name:name.value.trim(),contact:contact.value.trim(),
+      body:body.value.trim(),read:false,created:new Date().toISOString()});
+    IP.save("messages",msgs);
+    cForm.reset(); $("#msgOk").hidden=false; toast("✅ Message sent to IronPulse!");
+  });
+  /* ---- Newsletter ---- */
+  const nForm=$("#newsletterForm");
+  nForm?.addEventListener("submit",e=>{
+    e.preventDefault();
+    const email=$("#newsEmail"),err=$("#newsError");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){
+      err.textContent="Please enter a valid email address.";err.hidden=false;email.classList.add("invalid");email.focus();return;}
+    err.hidden=true;email.classList.remove("invalid");
+    const list=IP.load("newsletter");
+    if(!list.includes(email.value.trim())){list.push(email.value.trim());IP.save("newsletter",list);}
+    nForm.reset(); $("#newsOk").hidden=false; toast("✅ Subscribed — welcome to the Pulse!");
+  });
+});
+
+/* ---- Scroll reveal animations ---- */
+document.addEventListener("DOMContentLoaded",()=>{
+  const els=$$(".reveal:not(.in)");
+  if(!("IntersectionObserver"in window)){els.forEach(el=>el.classList.add("in"));return;}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}
+  }),{threshold:.12,rootMargin:"0px 0px -40px 0px"});
+  els.forEach(el=>io.observe(el));
+});
